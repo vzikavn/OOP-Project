@@ -17,7 +17,7 @@
 | :--- | :--- | :--- |
 | **01 – Python for OOP** | Cấu trúc package (`src/`, `tests/`, `pyproject.toml`), `if __name__ == "__main__":`, `ruff` + `mypy --strict` sạch lỗi. Truyền hàm làm tham số (`key=` khi sort thứ tự lượt theo tốc độ, `callback` thông báo sự kiện log) | `main.py`, `battle.py` |
 | **08 – Polymorphism** | Vòng lặp trận đấu xử lý danh sách thực thể đa hình (`list[Entity]`), **tuyệt đối không dùng chuỗi `if/elif isinstance`** | `battle.py` |
-| **10 – Exception & I/O** | - Cây exception riêng: 1 lớp gốc `GameError` + ≥ 2 lớp con (`InventoryFullError`, `InvalidActionError`, `SaveLoadError`...)<br>- Tự viết ≥ 1 **Context Manager** (`__enter__`/`__exit__` hoặc `@contextmanager`) quản lý phiên ghi log trận đấu<br>- Lưu/đọc trạng thái game bằng JSON | `exceptions.py`, `logger.py`, `persistence.py` |
+| **10 – Exception & I/O** | - Cây exception riêng: 1 lớp gốc `GameError` + ≥ 2 lớp con (`InventoryFullError`, `InvalidActionError`, `SaveLoadError`...)<br>- Tự viết ≥ 1 **Context Manager** (`__enter__`/`__exit__` hoặc `@contextmanager`) quản lý phiên ghi log trận đấu<br>- Lưu/đọc trạng thái game bằng JSON | `exceptions.py`, `logger.py`, `storage.py` |
 | **11 – Testing & SOLID** | Tổ chức `pytest` có `fixture`, `parametrize`, `pytest.raises` và **≥ 1 `mock` hoặc `fake`** (vd: giả lập input người chơi / RNG / fake entity). Kiểm soát coverage toàn dự án `>= 70%` | `tests/test_engine.py`, `tests/conftest.py` |
 
 ## 3. Kế hoạch chi tiết theo mốc
