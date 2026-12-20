@@ -11,4 +11,4 @@ from __future__ import annotations
 def run_cli() -> None:
     """Điểm khởi chạy giao diện dòng lệnh."""
     print("=== Turn-Based RPG (Project Starter) ===")
-    print("Khung dự án đã sẵn sàng. Xem docs/PHAN_CONG.md để bắt đầu phát triển.")
+    print("Khung dự án đã sẵn sàng. Xem docs/task-allocation.md để bắt đầu phát triển.")

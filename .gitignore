@@ -26,3 +26,6 @@ Thumbs.db
 
 # Runtime logs / local saves
 *.log
+
+# Battle logs
+logs/
