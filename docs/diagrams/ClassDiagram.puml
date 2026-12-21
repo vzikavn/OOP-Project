@@ -1,8 +1,9 @@
-@startuml
+@startuml ClassDiagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam linetype ortho
 skinparam defaultFontName Consolas
+skinparam packageStyle rectangle
 skinparam class {
   BackgroundColor #F8FAFC
   BorderColor #1E293B
@@ -10,87 +11,152 @@ skinparam class {
   HeaderBackgroundColor #E2E8F0
 }
 
-enum Element <<Enum>> {
-  PHYSICAL
-  CURSE
-  HOLY
-  DARK
+package "Character & Inventory" {
+  enum Element <<Enum>> {
+    PHYSICAL
+    CURSE
+    HOLY
+    DARK
+  }
+
+  abstract class Character <<ABC>> {
+    + name: str
+    - hp: int
+    - max_hp: int
+    - mana: int
+    - max_mana: int
+    - speed: int
+    - atk: int
+    - def_: int
+    - magic_atk: int
+    - magic_def: int
+    - immunity: int
+    - weapon: Equipment | None
+    - armor_1: Equipment | None
+    - armor_2: Equipment | None
+    - status: list[StatusEffect]
+    - weakness: set[Element]
+    - strength: set[Element]
+    - skills: list[Skill]
+    + take_damage(amount: int) -> None
+    + apply_status(effect: StatusEffect) -> None
+    + use_skill(skill: Skill, target: Character) -> None
+    + use_consumable(consumable: Consumable) -> None
+    + use_equipment(equipment: Equipment) -> None
+  }
+
+  class PlayerCharacter {
+    - base_insanity: float
+    - insanity: float
+    + update_insanity() -> None
+    + calculate_damage() -> int
+    + calculate_received_damage() -> int
+  }
+
+  class Enemy {
+    ai: AIController
+    choose_action() -> None
+  }
+
+  class Skill {
+    + name: str
+    - mana_cost: int
+    - multiplier: float
+    - damage_type: Element
+    + use(target: Character) -> None
+  }
+
+  class StatusEffect {
+    + name: str
+    - duration: int
+    - effect_value: float
+    + apply_effect(target: Character) -> None
+    + on_turn_start(target: Character) -> None
+  }
+
+  abstract class Item <<ABC>> {
+    + name: str
+    + use(target: Character) -> None
+  }
+
+  class Consumable {
+    - count: int
+    - target_type: str
+    - effect: StatusEffect
+  }
+
+  class Equipment {
+    - type: str
+    - delta_max_hp: int
+    - delta_max_mana: int
+    - delta_speed: int
+    - delta_atk: int
+    - delta_def: int
+    - delta_magic_atk: int
+    - delta_magic_def: int
+    - delta_immunity: int
+  }
+
+  class Team {
+    - characters: list[PlayerCharacter]
+    - max_party_size: int
+    - inventory: list[Item]
+    + add_character(character: PlayerCharacter) -> None
+    + remove_character(character: PlayerCharacter) -> None
+    + add_money(amount: int) -> None
+    + spend_money(amount: int) -> None
+    + add_item(item: Item) -> None
+    + remove_item(item: Item) -> None
+  }
+
+  Character <|-- PlayerCharacter
+  Character <|-- Enemy
+  Item <|-- Consumable
+  Item <|-- Equipment
+
+  Team "1" o-- "0..*" Item : inventory
+  Team "1" o-- "0..*" PlayerCharacter : party
+
+  Character "1" o-- "0..*" Skill : skills
+  Character "1" o-- "0..*" StatusEffect : active status
+  Character ..> Element : weakness / strength
+  Skill --> Element : damage_type
 }
 
-abstract class Character <<ABC>> {
-  hp: int
-  max_hp: int
-  mana: int
-  max_mana: int
-  speed: int
-  atk: int
-  def_: int
-  magic_atk: int
-  magic_def: int
-  immunity: int
-  status: list[StatusEffect]
-  weakness: set[Element]
-  strength: set[Element]
-  skills: list[Skill]
-  take_damage(amount: int) -> None
-  apply_status(effect: StatusEffect) -> None
-  use_skill(skill: Skill, target: Character) -> None
+package "Battle System" {
+  class BattleSystem {
+    - team: Team
+    - enemies: list[Enemy]
+    - battle_log: BattleLog
+    - current_turn: int
+    + start_battle() -> None
+    + process_turn() -> None
+    + end_turn() -> None
+    + check_battle_result() -> Any
+  }
+
+  class BattleLog {
+    - entries: list[BattleLogEntry]
+    + add_entry(entry: BattleLogEntry) -> None
+    + clear() -> None
+    + get_entries() -> list[BattleLogEntry]
+  }
+
+  class BattleLogEntry {
+    - actor: Character
+    - action: str
+    - targets: list[Character]
+    - action_type: str
+    - damage: int
+    - description: str
+    - turn_number: int
+  }
+
+  BattleSystem "1" *-- "1" BattleLog
+  BattleLog "1" *-- "0..*" BattleLogEntry
 }
 
-class PlayerCharacter {
-  base_insanity: float
-  insanity: float
-  update_insanity() -> None
-  calculate_damage() -> int
-  calculate_received_damage() -> int
-}
-
-class Enemy {
-  ai: AIController
-  choose_action() -> None
-}
-
-class Skill {
-  name: str
-  mana_cost: int
-  multiplier: float
-  damage_type: Element
-  use(target: Character) -> None
-}
-
-class StatusEffect {
-  name: str
-  duration: int
-  effect_value: float
-  apply_effect(target: Character) -> None
-  on_turn_end(target: Character) -> None
-}
-
-class Item {
-  ...
-}
-
-class Team {
-  characters: list[PlayerCharacter]
-  max_party_size: int
-  money: int
-  inventory: list[Item]
-  add_character(character: PlayerCharacter) -> None
-  remove_character(character: PlayerCharacter) -> None
-  add_money(amount: int) -> None
-  spend_money(amount: int) -> None
-  add_item(item: Item) -> None
-  remove_item(item: Item) -> None
-}
-
-Character <|-- PlayerCharacter
-Character <|-- Enemy
-
-Team "1" o-- "0..*" Item : inventory
-Team "1" o-- "0..*" PlayerCharacter : party
-
-Character "1" o-- "0..*" Skill : skills
-Character "1" o-- "0..*" StatusEffect : active status
-Character ..> Element : weakness / strength
-Skill --> Element : damage_type
+Team "1" <-- "1" BattleSystem : team
+Enemy "0..*" <-- "1" BattleSystem : enemies
+Character <-- BattleLogEntry : actor / targets
 @enduml
