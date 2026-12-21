@@ -1,0 +1,96 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype ortho
+skinparam defaultFontName Consolas
+skinparam class {
+  BackgroundColor #F8FAFC
+  BorderColor #1E293B
+  ArrowColor #1E293B
+  HeaderBackgroundColor #E2E8F0
+}
+
+enum Element <<Enum>> {
+  PHYSICAL
+  CURSE
+  HOLY
+  DARK
+}
+
+abstract class Character <<ABC>> {
+  hp: int
+  max_hp: int
+  mana: int
+  max_mana: int
+  speed: int
+  atk: int
+  def_: int
+  magic_atk: int
+  magic_def: int
+  immunity: int
+  status: list[StatusEffect]
+  weakness: set[Element]
+  strength: set[Element]
+  skills: list[Skill]
+  take_damage(amount: int) -> None
+  apply_status(effect: StatusEffect) -> None
+  use_skill(skill: Skill, target: Character) -> None
+}
+
+class PlayerCharacter {
+  base_insanity: float
+  insanity: float
+  update_insanity() -> None
+  calculate_damage() -> int
+  calculate_received_damage() -> int
+}
+
+class Enemy {
+  ai: AIController
+  choose_action() -> None
+}
+
+class Skill {
+  name: str
+  mana_cost: int
+  multiplier: float
+  damage_type: Element
+  use(target: Character) -> None
+}
+
+class StatusEffect {
+  name: str
+  duration: int
+  effect_value: float
+  apply_effect(target: Character) -> None
+  on_turn_end(target: Character) -> None
+}
+
+class Item {
+  ...
+}
+
+class Team {
+  characters: list[PlayerCharacter]
+  max_party_size: int
+  money: int
+  inventory: list[Item]
+  add_character(character: PlayerCharacter) -> None
+  remove_character(character: PlayerCharacter) -> None
+  add_money(amount: int) -> None
+  spend_money(amount: int) -> None
+  add_item(item: Item) -> None
+  remove_item(item: Item) -> None
+}
+
+Character <|-- PlayerCharacter
+Character <|-- Enemy
+
+Team "1" o-- "0..*" Item : inventory
+Team "1" o-- "0..*" PlayerCharacter : party
+
+Character "1" o-- "0..*" Skill : skills
+Character "1" o-- "0..*" StatusEffect : active status
+Character ..> Element : weakness / strength
+Skill --> Element : damage_type
+@enduml
