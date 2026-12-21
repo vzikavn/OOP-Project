@@ -38,9 +38,9 @@ abstract class Character <<ABC>> {
 }
 
 class PlayerCharacter {
-  base_insanity: float
-  insanity: float
-  update_insanity() -> None
+  base_sanity: float
+  sanity: float
+  update_sanity() -> None
   calculate_damage() -> int
   calculate_received_damage() -> int
 }
