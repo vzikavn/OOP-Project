@@ -6,7 +6,7 @@ from rpg_game.engine.exceptions import InvalidActionError
 from rpg_game.models.entity import Entity
 
 
-class BattleEngine:
+class BattleSystem:
     """Manage turn loop between characters"""
     def __init__(
         self,
@@ -53,16 +53,13 @@ class BattleEngine:
             f"{self.__class__.__name__}(round={self._round_count}, "
             f"party_remain={party_rem}, enemies_remain={enemies_rem})"
                 )
-
-    def caculate_damage(self, attacker: Entity, defender: Entity) -> int:
-        pass
         
 
 def compute_turn_order(
     combatants: Sequence[Entity],
     key_fn: Callable[[Entity], int] | None = None,
 ) -> list[Entity]:
-    """Sắp xếp thứ tự lượt đánh giảm dần theo tốc độ (mẫu truyền hàm key=)."""
+    """Sort attack turn based on speed of the character."""
     speed_key = key_fn or (lambda entity: entity.effective_stats.speed)
     alive = [entity for entity in combatants if entity.is_alive]
     return sorted(alive, key=speed_key, reverse=True)
