@@ -35,14 +35,58 @@ package "Character & Inventory" {
     - armor_1: Equipment | None
     - armor_2: Equipment | None
     - status: list[StatusEffect]
+    - abilities: list[Ability]
     - weakness: set[Element]
     - strength: set[Element]
     - skills: list[Skill]
-    + take_damage(amount: int) -> None
+    + take_damage(amount: int, attacker: Character) -> None
     + apply_status(effect: StatusEffect) -> None
     + use_skill(skill: Skill, target: Character) -> None
     + use_consumable(consumable: Consumable) -> None
     + use_equipment(equipment: Equipment) -> None
+    + add_ability(ability: Ability) -> None
+  }
+
+  abstract class Ability <<ABC>> {
+    + name: str
+    + description: str
+    + on_battle_start(owner: Character, battle: BattleSystem) -> None
+    + on_turn_start(owner: Character, battle: BattleSystem) -> None
+    + on_basic_attack(owner: Character, target: Character, damage_dealt: int) -> None
+    + on_take_damage(owner: Character, attacker: Character, damage: int, battle: BattleSystem) -> None
+    + modify_evasion(owner: Character, base_evasion: float) -> float
+    + on_turn_end(owner: Character, battle: BattleSystem) -> None
+  }
+
+  class LifeStealAttack {
+    - lifesteal_ratio: float
+    + on_basic_attack(owner: Character, target: Character, damage_dealt: int) -> None
+  }
+
+  class AutoRegeneration {
+    - heal_percent: float
+    + on_turn_start(owner: Character, battle: BattleSystem) -> None
+  }
+
+  class FrenzyAwakening {
+    - hit_threshold: int
+    - hits_taken_this_turn: int
+    - is_frenzied: bool
+    - atk_multiplier: float
+    + on_take_damage(owner: Character, attacker: Character, damage: int, battle: BattleSystem) -> None
+    + on_turn_end(owner: Character, battle: BattleSystem) -> None
+  }
+
+  class HyperAgility {
+    - evasion_multiplier: float
+    + modify_evasion(owner: Character, base_evasion: float) -> float
+  }
+
+  class DoomExecution {
+    - turn_threshold: int
+    - fixed_damage: int
+    - has_triggered: bool
+    + on_turn_start(owner: Character, battle: BattleSystem) -> None
   }
 
   class PlayerCharacter {
@@ -114,11 +158,18 @@ package "Character & Inventory" {
   Item <|-- Consumable
   Item <|-- Equipment
 
+  Ability <|-- LifeStealAttack
+  Ability <|-- AutoRegeneration
+  Ability <|-- FrenzyAwakening
+  Ability <|-- HyperAgility
+  Ability <|-- DoomExecution
+
   Team "1" o-- "0..*" Item : inventory
   Team "1" o-- "0..*" PlayerCharacter : party
 
   Character "1" o-- "0..*" Skill : skills
   Character "1" o-- "0..*" StatusEffect : active status
+  Character "1" o-- "0..*" Ability : passive abilities
   Character ..> Element : weakness / strength
   Skill --> Element : damage_type
 }
@@ -159,4 +210,5 @@ package "Battle System" {
 Team "1" <-- "1" BattleSystem : team
 Enemy "0..*" <-- "1" BattleSystem : enemies
 Character <-- BattleLogEntry : actor / targets
+Ability ..> BattleSystem : reads turn / targets
 @enduml
