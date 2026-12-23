@@ -1,8 +1,9 @@
-"""Các lớp Mixin dùng cho từ 2 lớp trở lên (TV1 phụ trách).
+"""Reusable mixin classes for multiple inheritance (TV1).
 
 TODO (TV1 - Checklist 09):
-- Cài đặt ít nhất 1 Mixin dùng cho >= 2 lớp (vd: FlyableMixin, HealableMixin, JsonMixin).
-- Phối hợp tạo nhân vật có nhiều khả năng (Chức năng 7: vừa bay vừa hồi máu).
+- Implement at least 1 mixin inherited by >= 2 classes.
+- Keep mixins stateless (or use cooperative super().__init__(**kwargs)) to keep MRO clean.
+- Add the finalized mixin box and <|-- arrows to docs/diagrams/ClassDiagram.puml.
 """
 
 from __future__ import annotations
