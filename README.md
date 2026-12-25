@@ -7,11 +7,11 @@
 
 | Vai trò | MSSV | Họ và tên | Phụ trách chính |
 | :--- | :--- | :--- | :--- |
-| TV1 | `251220` | `Nguyễn Viết Hoàng Lộc` | `src/rpg_game/models/`|
-| TV2 | `251220` | `Lê Thanh Sang` | `src/rpg_game/items/`, `enemies/`, `stages/` |
+| TV1 | `25122077` | `Nguyễn Viết Hoàng Lộc` | `src/rpg_game/models/`|
+| TV2 | `25122088` | `Lê Thanh Sang` | `src/rpg_game/items/`, `enemies/`, `stages/` |
 | TV3 | `25122093` | `Phan Chấn Viễn` | `src/rpg_game/engine/`, `ui/`, `main.py`, hạ tầng & kiểm thử |
 
-*(Cả 3 thành viên cùng đóng góp thiết kế và cập nhật `docs/diagrams/ClassDiagram.puml`. Xem chi tiết phân công trong [docs/task-allocation.md](docs/task-allocation.md).)*
+*Xem chi tiết phân công trong [docs/task-allocation.md](docs/task-allocation.md).)*
 
 ## Yêu cầu môi trường
 
