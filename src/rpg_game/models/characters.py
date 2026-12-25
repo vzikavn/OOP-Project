@@ -16,58 +16,64 @@ from rpg_game.models.stats import Stats
 
 
 class PlayerCharacter(Character, ABC):
-    MIN_INSANITY: ClassVar[float] = 0.0
-    MAX_INSANITY: ClassVar[float] = 100.0
+    """Lớp cơ sở trừu tượng cho các nhân vật do người chơi điều khiển (Checklist 07, 08).
+
+    Bổ sung cơ chế dark fantasy ``sanity`` (tinh thần) trong khoảng [0.0, 100.0]
+    cùng các phương thức trừu tượng để từng lớp nhân vật cụ thể tùy biến.
+    """
+
+    MIN_SANITY: ClassVar[float] = 0.0
+    MAX_SANITY: ClassVar[float] = 100.0
 
     def __init__(
         self,
         name: str,
         base_stats: Stats,
-        base_insanity: float = 0.0,
+        base_sanity: float = 100.0,
     ) -> None:
         super().__init__(name=name, base_stats=base_stats)
-        if not (self.MIN_INSANITY <= base_insanity <= self.MAX_INSANITY):
+        if not (self.MIN_SANITY <= base_sanity <= self.MAX_SANITY):
             raise ValueError(
-                f"base_insanity phải nằm trong khoảng "
-                f"[{self.MIN_INSANITY}, {self.MAX_INSANITY}]."
+                f"base_sanity phải nằm trong khoảng "
+                f"[{self.MIN_SANITY}, {self.MAX_SANITY}]."
             )
-        self._base_insanity: float = float(base_insanity)
-        self._insanity: float = float(base_insanity)
+        self._base_sanity: float = float(base_sanity)
+        self._sanity: float = float(base_sanity)
 
     @property
-    def base_insanity(self) -> float:
-        """Trả về mức insanity nền của nhân vật."""
-        return self._base_insanity
+    def base_sanity(self) -> float:
+        """Trả về mức sanity nền của nhân vật."""
+        return self._base_sanity
 
     @property
-    def insanity(self) -> float:
-        """Trả về mức insanity hiện tại."""
-        return self._insanity
+    def sanity(self) -> float:
+        """Trả về mức sanity hiện tại."""
+        return self._sanity
 
-    @insanity.setter
-    def insanity(self, value: float) -> None:
-        """Đảm bảo bất biến 0.0 <= insanity <= 100.0 (Checklist 05)."""
-        self._insanity = max(self.MIN_INSANITY, min(float(value), self.MAX_INSANITY))
+    @sanity.setter
+    def sanity(self, value: float) -> None:
+        """Đảm bảo bất biến 0.0 <= sanity <= 100.0 (Checklist 05)."""
+        self._sanity = max(self.MIN_SANITY, min(float(value), self.MAX_SANITY))
 
-    def reset_insanity(self) -> None:
-        """Đưa insanity hiện tại về lại mức nền."""
-        self._insanity = self._base_insanity
+    def reset_sanity(self) -> None:
+        """Đưa sanity hiện tại về lại mức nền."""
+        self._sanity = self._base_sanity
 
     @abstractmethod
-    def update_insanity(self) -> None:
-        """Cập nhật mức độ điên loạn theo diễn biến lượt/trận đấu."""
+    def update_sanity(self) -> None:
+        """Cập nhật mức độ tinh thần theo diễn biến lượt/trận đấu."""
 
     @abstractmethod
     def calculate_damage(self) -> int:
-        """Tính sát thương đầu ra dựa trên chỉ số và trạng thái insanity."""
+        """Tính sát thương đầu ra dựa trên chỉ số và trạng thái sanity."""
 
     @abstractmethod
     def calculate_received_damage(self) -> int:
-        """Tính sát thương nhận vào sau khi áp dụng phòng thủ và insanity."""
+        """Tính sát thương nhận vào sau khi áp dụng phòng thủ và sanity."""
 
     def __repr__(self) -> str:
         max_hp = self.effective_stats.max_hp
         return (
             f"{type(self).__name__}(name={self._name!r}, "
-            f"hp={self._hp}/{max_hp}, insanity={self._insanity:.1f})"
+            f"hp={self._hp}/{max_hp}, sanity={self._sanity:.1f})"
         )
