@@ -3,17 +3,17 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 
 from rpg_game.engine.exceptions import InvalidActionError
-from rpg_game.models.entity import Entity
+from rpg_game.models.entity import Character
 
 
 class BattleSystem:
     """Manage turn loop between characters"""
     def __init__(
         self,
-        party: Sequence[Entity],
-        enemies: Sequence[Entity],
+        party: Sequence[Character],
+        enemies: Sequence[Character],
         on_event: Callable[[str], None] | None = None,
-        turn_key: Callable[[Entity], int] | None = None,
+        turn_key: Callable[[Character], int] | None = None,
     ) -> None:
         
         self._party = list(party)
@@ -56,9 +56,9 @@ class BattleSystem:
         
 
 def compute_turn_order(
-    combatants: Sequence[Entity],
-    key_fn: Callable[[Entity], int] | None = None,
-) -> list[Entity]:
+    combatants: Sequence[Character],
+    key_fn: Callable[[Character], int] | None = None,
+) -> list[Character]:
     """Sort attack turn based on speed of the character."""
     speed_key = key_fn or (lambda entity: entity.effective_stats.speed)
     alive = [entity for entity in combatants if entity.is_alive]

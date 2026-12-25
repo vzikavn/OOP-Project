@@ -6,11 +6,11 @@ import pytest
 
 from rpg_game.engine.battle import compute_turn_order
 from rpg_game.engine.exceptions import GameError, InventoryFullError
-from rpg_game.models.entity import Entity
+from rpg_game.models.entity import Character
 from rpg_game.models.stats import Stats
 
 
-class DummyEntity(Entity):
+class DummyEntity(Character):
     """Thực thể giả phục vụ smoke test ban đầu."""
 
     def describe_role(self) -> str:
