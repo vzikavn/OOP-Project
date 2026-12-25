@@ -4,21 +4,22 @@ from types import TracebackType
 from typing import TextIO
 
 
-class BattleLogger:
-    """Manage the logger and output to .txt file"""
+class BattleLog:
+    """Manage battle log entries and optional .txt file output."""
 
-    def __init__(self, filepath: str = "battle_log.txt") -> None:
+    def __init__(self, filepath: str | None = None) -> None:
         self._filepath = filepath
         self._file: TextIO | None = None
         self._entries: list[str] = []
 
     @property
     def entries(self) -> list[str]:
-        """Return all battle logs."""
+        """Return a defensive copy of all battle logs."""
         return list(self._entries)
 
-    def __enter__(self) -> BattleLogger:
-        self._file = open(self._filepath, "w", encoding="utf-8")
+    def __enter__(self) -> BattleLog:
+        if self._filepath is not None:
+            self._file = open(self._filepath, "w", encoding="utf-8")
         self.log("=== Battle started ===")
         return self
 
@@ -34,10 +35,12 @@ class BattleLogger:
         exc_val: BaseException | None,
         exc_tb: TracebackType | None,
     ) -> None:
-        self.log("=== Battle ended ===")
-        if self._file is not None:
-            self._file.close()
-            self._file = None
+        try:
+            self.log("=== Battle ended ===")
+        finally:
+            if self._file is not None:
+                self._file.close()
+                self._file = None
 
     def __repr__(self) -> str:
-        return f"BattleLogger(filepath={self._filepath!r}, entries={len(self._entries)})"
+        return f"BattleLog(filepath={self._filepath!r}, entries={len(self._entries)})"

@@ -6,7 +6,7 @@
 | :--- | :--- | :---: | :--- | :---: |
 | **01 – Python for OOP** | Package (`src/`, `tests/`, `pyproject.toml`), `if __name__ == "__main__":`, sạch `ruff` & `mypy --strict`, truyền hàm làm tham số (`key=`, `callback`) | TV3 | *(Điền vị trí)* | [ ] |
 | **02 – Intro to OOP** | Đóng gói hộp đen; mọi lớp chính có `__str__` hoặc `__repr__` | Cả 3 | *(Điền vị trí)* | [ ] |
-| **03 – UML** | Class diagram đủ 6 quan hệ (association, aggregation, composition, dependency, generalization, realization) + bội số | TV1 | `docs/diagrams/ClassDiagram.png` | [ ] |
+| **03 – UML** | Class diagram đủ 6 quan hệ (association, aggregation, composition, dependency, generalization, realization) + bội số | Cả 3 | `docs/diagrams/ClassDiagram.puml`, `docs/diagrams/ClassDiagram.png` | [ ] |
 | **04 – Object Life Cycle** | ≥ 1 `@classmethod` thay thế (`from_dict`), ≥ 1 thuộc tính lớp, ≥ 1 sao chép phòng thủ (defensive copy) | TV1 | *(Điền vị trí)* | [ ] |
 | **05 – Encapsulation** | `_name` + `@property` kiểm tra bất biến; ≥ 1 `@dataclass` có `frozen=True` | TV1 | *(Điền vị trí)* | [ ] |
 | **06 – Special Methods** | `__eq__` & `__hash__` nhất quán, `__lt__`/`@total_ordering`, ≥ 1 toán tử số học, container (`__len__`, `__iter__`, `__contains__`), ≥ 1 `generator` | TV2 | *(Điền vị trí)* | [ ] |

@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 
 from rpg_game.engine.exceptions import InvalidActionError
+from rpg_game.enums import BattleResult
 from rpg_game.models.entity import Entity
 
 
@@ -25,22 +26,29 @@ class BattleSystem:
         self._round_count = 0
 
     @property
-    def is_over(self) -> bool:
-        return (
-            not any(e.is_alive for e in self._party)
-            or not any(e.is_alive for e in self._enemies)
-        )
+    def party(self) -> Sequence[Entity]:
+        return self._party.copy()
+
+    @property
+    def enemies(self) -> Sequence[Entity]:
+        return self._enemies.copy()
     
     @property
-    def winner(self) -> str | None:
-        party_status = any(e.is_alive for e in self._party)
-        enemies_status = any(e.is_alive for e in self._enemies)
-        if party_status and enemies_status:
-            return None
-        elif not party_status:
-            return 'enemies'
-        else:
-            return 'party'
+    def round_count(self) -> int:
+        return self._round_count
+
+    @property
+    def is_over(self) -> bool:
+        return self.check_battle_result() is not BattleResult.ONGOING
+    
+    def check_battle_result(self) -> BattleResult:
+        party_alive = any(e.is_alive for e in self._party)
+        enemies_alive = any(e.is_alive for e in self._enemies)
+        if party_alive and enemies_alive:
+            return BattleResult.ONGOING
+        if not party_alive:
+            return BattleResult.DEFEAT
+        return BattleResult.VICTORY
 
     def _emit(self, message: str) -> None:
         if self._on_event is not None:
@@ -52,8 +60,39 @@ class BattleSystem:
         return (
             f"{self.__class__.__name__}(round={self._round_count}, "
             f"party_remain={party_rem}, enemies_remain={enemies_rem})"
-                )
-        
+               )
+
+    def start_battle(self) -> None:
+        """Start a battle"""
+        self._round_count = 0
+        self._emit("|===Battle Started===|")
+
+    def process_turn(self, action_fn: Callable[[Entity], None]) -> None:
+        """Process a turn in a match"""
+        if self.is_over:
+            raise InvalidActionError("Battle ended, no more action")
+
+        #Get turn order
+        turn_order = compute_turn_order([*self._party, *self._enemies], self._turn_key)
+        for actor in turn_order:
+            #Check if actor is still alive
+            if not actor.is_alive:
+                continue
+
+            #Do the action and write the logs for that action
+            action_fn(actor)
+
+            if self.is_over:
+                break
+
+        self.end_turn()
+
+    def end_turn(self) -> None:
+        """End a turn"""
+        self._round_count += 1
+        self._emit(f"|===Ended round {self.round_count}===|")
+        if self.is_over:
+            self._emit("|===Battle Ended===|")
 
 def compute_turn_order(
     combatants: Sequence[Entity],

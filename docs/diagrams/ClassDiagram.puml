@@ -91,27 +91,27 @@ package "Character & Inventory" {
   }
 
   abstract class PlayerCharacter <<ABC>>{
-    - base_insanity: float
-    - insanity: float
-    + {abstract} update_insanity() -> None
+    - base_sanity: float
+    - sanity: float
+    + {abstract} update_sanity() -> None
     + {abstract} calculate_damage() -> int
     + {abstract} calculate_received_damage() -> int
   }
 
   class Warrior {
-    + update_insanity() -> None
+    + update_sanity() -> None
     + calculate_damage() -> int
     + calculate_received_damage() -> int
   }
 
   class Mage {
-    + update_insanity() -> None
+    + update_sanity() -> None
     + calculate_damage() -> int
     + calculate_received_damage() -> int
   }
 
   class Archer {
-    + update_insanity() -> None
+    + update_sanity() -> None
     + calculate_damage() -> int
     + calculate_received_damage() -> int
   }
