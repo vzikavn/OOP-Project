@@ -8,7 +8,7 @@ from typing import ClassVar
 from rpg_game.models.stats import Stats
 
 
-class Entity(ABC):
+class Character(ABC):
     """Lớp trừu tượng gốc cho Character và Enemy (Checklist 07, 08).
 
     TODO (TV1):
@@ -25,7 +25,7 @@ class Entity(ABC):
         self._name = name
         self._base_stats = base_stats
         self._hp = base_stats.max_hp
-        Entity.total_entities += 1
+        Character.total_entities += 1
 
     @property
     def name(self) -> str:

@@ -16,6 +16,7 @@
 | Mục checklist | Yêu cầu cụ thể | File gợi ý |
 | :--- | :--- | :--- |
 | **02 – Intro OOP** | Đóng gói hộp đen, cài đặt `__str__` hoặc `__repr__` cho mọi lớp chính | `items/`, `enemies/`, `stages/` |
+| **03 – UML** | Cùng cả nhóm thiết kế & cập nhật `ClassDiagram.puml` (phần `items/`, `enemies/`, `stages/` và 2 mẫu thiết kế) | `docs/diagrams/` |
 | **06 – Special Methods** | - `__eq__` và `__hash__` nhất quán (vd: `Item`)<br>- `__lt__` hoặc `@total_ordering` để sắp xếp vật phẩm/quái<br>- Toán tử số học (`+` chỉ số `Stats` hoặc gộp vật phẩm)<br>- Container `Inventory` cài đặt đủ `__len__`, `__iter__`, `__contains__`<br>- Ít nhất 1 `generator` (`yield`) sinh đợt quái / chuỗi màn chơi | `models.py`, `inventory.py`, `factory.py` |
 | **08 – Polymorphism** | Tối thiểu 1 `typing.Protocol` (vd: `AIStrategy`, `Equippable`) được `mypy --strict` kiểm tra tĩnh | `ai.py`, `models.py` |
 | **12 – Design Patterns** | Áp dụng và giải thích rõ 2 mẫu thiết kế:<br>1. **Strategy Pattern** cho hành vi AI của quái vật (đổi được khi chạy)<br>2. **Factory Pattern** (Factory Method / Abstract Factory) sinh màn chơi & quái theo độ khó | `ai.py`, `models.py`, `factory.py` |
