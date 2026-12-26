@@ -16,7 +16,7 @@
 | Mục checklist | Yêu cầu cụ thể | File gợi ý |
 | :--- | :--- | :--- |
 | **02 – Intro OOP** | Đóng gói hộp đen, cài đặt `__str__` hoặc `__repr__` cho mọi lớp chính | Toàn bộ `models/` |
-| **03 – UML** | Chủ trì vẽ và cập nhật Class Diagram toàn hệ thống (đủ 6 quan hệ + bội số) | `docs/diagrams/` |
+| **03 – UML** | Cùng cả nhóm thiết kế & cập nhật Class Diagram toàn hệ thống (phụ trách chính phần `models/` — đủ 6 quan hệ + bội số) | `docs/diagrams/` |
 | **04 – Life Cycle** | ≥ 1 `@classmethod` làm hàm dựng thay thế (`from_dict`), ≥ 1 thuộc tính lớp (vd: `total_entities` hoặc hằng số), ≥ 1 chỗ sao chép phòng thủ (defensive copy khi trả về list kỹ năng/hiệu ứng) | `entity.py`, `characters.py` |
 | **05 – Encapsulation** | Dùng thuộc tính nội bộ `_hp`, `_mp` kèm `@property` kiểm tra bất biến (không âm, không vượt quá max). Tạo `@dataclass(frozen=True)` cho `Stats` | `stats.py`, `entity.py` |
 | **06 – Special Methods** | Phối hợp với TV2 cài đặt toán tử số học (`__add__`) cho `Stats` | `stats.py` |
@@ -30,7 +30,7 @@
 - [ ] Tạo `Stats` (`@dataclass(frozen=True)`) với toán tử `__add__`.
 - [ ] Tạo `Entity(ABC)` với `_hp`, `_mp`, `@property`, `@abstractmethod`, thuộc tính lớp, defensive copy.
 - [ ] Tạo `Character(Entity)` và ít nhất 3 lớp con (`Warrior`, `Mage`, `Archer`) + `Skill` cơ bản.
-- [ ] Vẽ sơ đồ lớp bản Mốc 1 lưu vào `docs/diagrams/` (kèm file nguồn `.drawio`/`.puml`/`.mdj`).
+- [ ] Cùng cả nhóm hoàn thiện và xuất `ClassDiagram.puml` + `ClassDiagram.png` bản Mốc 1 vào `docs/diagrams/`.
 - [ ] Viết unit test ban đầu trong `tests/test_models.py` (dùng `fixture`, `parametrize`, `pytest.raises`).
 
 ### Mốc 2 (Hoàn thiện)
@@ -38,4 +38,4 @@
 - [ ] Cài đặt các Mixin (`FlyableMixin`, `HealableMixin`, `JsonMixin`...) dùng cho ≥ 2 lớp; tạo nhân vật kết hợp nhiều khả năng.
 - [ ] Cài đặt `to_dict()` / `from_dict()` (`@classmethod`) đồng bộ với TV3 để lưu/tải JSON.
 - [ ] Mở rộng `tests/test_models.py` đảm bảo coverage phần `models/` ≥ 75%.
-- [ ] Cập nhật Class Diagram cuối khớp 100% mã nguồn ở tag `moc2` và viết mục Thiết kế trong `BaoCao.pdf`.
+- [ ] Cùng cả nhóm cập nhật Class Diagram cuối (phần `models/`) khớp 100% mã nguồn ở tag `moc2` và viết mục Thiết kế trong `BaoCao.pdf`.
