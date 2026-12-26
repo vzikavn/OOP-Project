@@ -28,3 +28,11 @@ class BattleResult(Enum):
     ONGOING = "ongoing"
     VICTORY = "victory"
     DEFEAT = "defeat"
+
+class TargetType(Enum):
+    """Types of target for consumable item usage."""
+
+    SINGLE_ALLY = "single_ally"
+    ALL_ALLIES = "all_allies"
+    SINGLE_ENEMY = "single_enemy"
+    ALL_ENEMIES = "all_enemies"

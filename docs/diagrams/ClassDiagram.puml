@@ -160,11 +160,25 @@ package "Character & Inventory" {
     + {abstract} use(target: Character) -> None
   }
 
+    interface Equippable <<Protocol>> {
+    + name: str
+    + bonus_stats: Stats
+  }
+
+  
   class Consumable {
     - count: int
-    - target_type: str
+    - target_type: TargetType
     - effect: StatusEffect
-    + use(target: Character) -> None
+    + use(target: Sequence[Character]) -> None
+    + select_target(allies: Sequence[Character], enemies: Sequence[Character], chosen: Character | None = None) -> tuple[Character, ...])
+  }
+
+  enum TargetType <<Enum>> {
+    SINGLE_ALLY
+    ALL_ALLIES
+    SINGLE_ENEMY
+    ALL_ENEMIES
   }
 
   class Equipment {
@@ -231,6 +245,9 @@ package "Character & Inventory" {
   AIController <|.. RandomAI
   
   Consumable "0..*" --> "1" StatusEffect : effect
+  Equipment <|-- Weapon
+  Equipment <|-- Armor
+  Equippable <|.. Equipment
 }
 
 package "Battle System" {
