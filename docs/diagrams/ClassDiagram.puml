@@ -208,8 +208,8 @@ package "Character & Inventory" {
   Ability <|-- HyperAgility
   Ability <|-- DoomExecution
 
-  Team "1" *-- "1" Inventory : 
-  Inventory "1" o-- "0..*" Item :   
+  Team "1" *-- "1" Inventory
+  Inventory "1" o-- "0..*" Item
   Team "1" o-- "0..*" PlayerCharacter : party
 
   PlayerCharacter <|-- Warrior
