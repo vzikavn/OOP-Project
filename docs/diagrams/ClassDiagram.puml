@@ -1,356 +1,510 @@
-@startuml ClassDiagram
+
+@startuml
+
 skinparam classAttributeIconSize 0
-skinparam shadowing false
-skinparam linetype ortho
-skinparam defaultFontName Consolas
-skinparam packageStyle rectangle
-skinparam class {
-  BackgroundColor #F8FAFC
-  BorderColor #1E293B
-  ArrowColor #1E293B
-  HeaderBackgroundColor #E2E8F0
-}
+hide empty members
+
+' =====================================================
+' PACKAGE 1: CHARACTER & INVENTORY
+' =====================================================
 
 package "Character & Inventory" {
-  enum Element <<Enum>> {
-    PHYSICAL
-    CURSE
-    HOLY
-    DARK
-  }
 
-  abstract class Character <<ABC>> {
-    + name: str
-    - hp: int
-    - max_hp: int
-    - mana: int
-    - max_mana: int
-    - speed: int
-    - atk: int
-    - def_: int
-    - magic_atk: int
-    - magic_def: int
-    - immunity: int
-    - weapon: Equipment | None
-    - armor_1: Equipment | None
-    - armor_2: Equipment | None
-    - status: list[StatusEffect]
-    - abilities: list[Ability]
-    - weakness: set[Element]
-    - strength: set[Element]
-    - skills: list[Skill]
-    + take_damage(amount: int, attacker: Character | None) -> None
-    + apply_status(effect: StatusEffect) -> None
-    + use_skill(skill: Skill, target: Character) -> None
-    + use_item(item: Item) -> None
-    + equip_item(equipment: Equipment) -> None
-    + unequip_item(equipment: Equipment) -> None
-    + add_ability(ability: Ability) -> None
-  }
+    enum Element {
+        PHYSICAL
+        CURSE
+        HOLY
+        DARK
+    }
 
-  abstract class Ability <<ABC>> {
-    + name: str
-    + description: str
-    + on_battle_start(owner: Character, battle: BattleSystem) -> None
-    + on_turn_start(owner: Character, battle: BattleSystem) -> None
-    + on_basic_attack(owner: Character, target: Character, damage_dealt: int) -> None
-    + on_take_damage(owner: Character, attacker: Character, damage: int, battle: BattleSystem) -> None
-    + modify_evasion(owner: Character, base_evasion: float) -> float
-    + on_turn_end(owner: Character, battle: BattleSystem) -> None
-  }
+    enum TargetType {
+        SELF
+        ALLY
+        ENEMY
+        SPECIAL
+    }
 
-  class LifeStealAttack {
-    - lifesteal_ratio: float
-    + on_basic_attack(owner: Character, target: Character, damage_dealt: int) -> None
-  }
+    enum EquipmentType {
+        WEAPON
+        ARMOR
+        ACCESSORY
+    }
 
-  class AutoRegeneration {
-    - heal_percent: float
-    + on_turn_start(owner: Character, battle: BattleSystem) -> None
-  }
+    abstract class Character {
+        +name: str
+        #_hp: float
+        #_max_hp: float
+        #_mana: float
+        #_max_mana: float
+        #_speed: float
+        #_atk: float
+        #_def: float
+        #_magic_atk: float
+        #_magic_def: float
+        #_immunity: int
 
-  class FrenzyAwakening {
-    - hit_threshold: int
-    - hits_taken_this_turn: int
-    - is_frenzied: bool
-    - atk_multiplier: float
-    + on_take_damage(owner: Character, attacker: Character, damage: int, battle: BattleSystem) -> None
-    + on_turn_end(owner: Character, battle: BattleSystem) -> None
-  }
+        +weapon: Equipment
+        +armor_1: Equipment
+        +armor_2: Equipment
 
-  class HyperAgility {
-    - evasion_multiplier: float
-    + modify_evasion(owner: Character, base_evasion: float) -> float
-  }
+        +status: list[StatusEffect]
+        +abilities: list[Ability]
+        +skills: list[Skill]
 
-  class DoomExecution {
-    - turn_threshold: int
-    - fixed_damage: int
-    - has_triggered: bool
-    + on_turn_start(owner: Character, battle: BattleSystem) -> None
-  }
+        +weakness: set[Element]
+        +strength: set[Element]
 
-  abstract class PlayerCharacter <<ABC>>{
-    - base_sanity: float
-    - sanity: float
-    + {abstract} update_sanity() -> None
-    + {abstract} calculate_damage() -> int
-    + {abstract} calculate_received_damage() -> int
-  }
+        +take_damage(event: DamageEvent): void
+        +apply_status(effect: StatusEffect): void
+        +use_skill(skill: Skill, targets: list[Character], battle: BattleSystem): void
+        +use_item(item: Item, target: Character): void
+        +equip_item(item: Equipment): void
+        +unequip_item(slot: EquipmentType): void
+        +add_ability(ability: Ability): void
+        +is_alive(): bool
+    }
 
-  class Warrior {
-    + update_sanity() -> None
-    + calculate_damage() -> int
-    + calculate_received_damage() -> int
-  }
+    abstract class PlayerCharacter {
+        #base_insanity: float
+        #insanity: float
 
-  class Mage {
-    + update_sanity() -> None
-    + calculate_damage() -> int
-    + calculate_received_damage() -> int
-  }
+        +update_insanity(): void
+        +calculate_damage(target: Character, skill: Skill): float
+        +calculate_received_damage(event: DamageEvent): float
+    }
 
-  class Archer {
-    + update_sanity() -> None
-    + calculate_damage() -> int
-    + calculate_received_damage() -> int
-  }
+    class Warrior
+    class Mage
+    class Archer
 
-  class Enemy {
-    - ai: AIController
-    + set_ai(ai: AIController) -> None
-    + choose_action(allies: Sequence[Enemy], targets: Sequence[PlayerCharacter]) -> BattleAction
-  }
+    class ExiledKnight
+    class DarkMage
+    class Assassin
 
-  interface AIController <<Protocol>> {
-    + choose_action(enemy: Enemy, allies: Sequence[Enemy], targets: Sequence[PlayerCharacter]) -> BattleAction
-  }
+    class Enemy {
+        +ai: AIController
+        +set_ai(ai: AIController): void
+        +choose_action(allies: list[Character], targets: list[Character]): BattleAction
+    }
 
-  class AggressiveAI {
-    + choose_action(enemy: Enemy, allies: Sequence[Enemy], targets: Sequence[PlayerCharacter]) -> BattleAction
-  }
+    interface AIController {
+        +choose_action(actor: Enemy, allies: list[Character], targets: list[Character]): BattleAction
+    }
 
-  class RandomAI {
-    - rng: Random
-    + choose_action(enemy: Enemy, allies: Sequence[Enemy], targets: Sequence[PlayerCharacter]) -> BattleAction
-  }
+    class AggressiveAI
+    class RandomAI
+    class DefensiveAI
 
-  class DefensiveAI {
-    + choose_action(enemy: Enemy, allies: Sequence[Enemy], targets: Sequence[PlayerCharacter]) -> BattleAction
-  }
+    abstract class Ability {
+        +on_battle_start(battle: BattleSystem): void
+        +on_turn_start(character: Character, battle: BattleSystem): void
+        +on_basic_attack(event: DamageEvent): void
+        +on_take_damage(event: DamageEvent): void
+        +modify_evasion(event: DamageEvent): bool
+        +on_turn_end(character: Character, battle: BattleSystem): void
+    }
 
-  class Skill {
-    + name: str
-    - mana_cost: int
-    - multiplier: float
-    - damage_type: Element
-    + use(target: Character) -> None
-  }
+    class LifeStealAttack {
+        +lifesteal_rate: float
+        +on_basic_attack(event: DamageEvent): void
+    }
 
-  class StatusEffect {
-    + name: str
-    - duration: int
-    - effect_value: float
-    + apply_effect(target: Character) -> None
-    + on_turn_start(target: Character) -> None
-  }
+    class AutoRegeneration {
+        +heal_rate: float
+        +on_turn_start(character: Character, battle: BattleSystem): void
+    }
 
-  abstract class Item <<ABC>> {
-    + name: str
-    + {abstract} use(target: Character) -> None
-  }
+    class FrenzyAwakening {
+        +threshold: float
+        +atk_multiplier: float
+    }
 
-  class Consumable {
-    - count: int
-    - target_type: str
-    - effect: StatusEffect
-    + use(target: Character) -> None
-  }
+    class HyperAgility {
+        +evasion_bonus: float
+    }
 
-  class Equipment {
-    - type: str
-    - delta_max_hp: int
-    - delta_max_mana: int
-    - delta_speed: int
-    - delta_atk: int
-    - delta_def: int
-    - delta_magic_atk: int
-    - delta_magic_def: int
-    - delta_immunity: int
-    + use(target: Character) -> None
-  }
+    class DoomExecution {
+        +turn_threshold: int = 30
+        +has_triggered: bool
+        +on_turn_start(character: Character, battle: BattleSystem): void
+    }
 
-  class Team {
-    - characters: list[PlayerCharacter]
-    - max_party_size: int
-    - inventory: list[Item]
-    - max_inventory_size: int
-    + add_character(character: PlayerCharacter) -> None
-    + remove_character(character: PlayerCharacter) -> None
-    + add_item(item: Item) -> None
-    + remove_item(item: Item) -> None
-    + is_inventory_full() -> bool
-  }
+    class CounterAttack {
+        +atk_multiplier: float = 2.0
+        +attackers: set[Enemy]
+        +on_take_damage(event: DamageEvent): void
+        +on_turn_start(character: Character, battle: BattleSystem): void
+    }
 
-  Character <|-- PlayerCharacter
-  Character <|-- Enemy
-  Item <|-- Consumable
-  Item <|-- Equipment
-  Item ..> Character : uses
+    abstract class Skill {
+        +name: str
+        +mana_cost: float
+        +multiplier: float
+        +damage_type: Element
+        +target_type: TargetType
+        +is_aoe: bool
+        +exclude_self: bool
 
-  Ability <|-- LifeStealAttack
-  Ability <|-- AutoRegeneration
-  Ability <|-- FrenzyAwakening
-  Ability <|-- HyperAgility
-  Ability <|-- DoomExecution
+        +can_use(user: Character, targets: list[Character]): bool
+        +use(user: Character, targets: list[Character], battle: BattleSystem): void
+        +on_other_skill_used(user: Character, skill: Skill): void
+        +on_damage_event(event: DamageEvent): void
+    }
 
-  Team "1" o-- "0..*" Item : inventory
-  Team "1" o-- "0..*" PlayerCharacter : party
+    class BasicAttack
+    class DarkOrbAttack
 
-  PlayerCharacter <|-- Warrior
-  PlayerCharacter <|-- Mage
-  PlayerCharacter <|-- Archer
-  
-  
-  Character "1" o-- "0..*" Skill : skills
-  Character "1" o-- "0..*" StatusEffect : active status
-  Character "1" *-- "0..*" Ability : passive abilities
-  Character "0..*" --> "0..*" Element : weakness / strength
-  Character "0..1" o-- "0..3" Equipment : equipped
-  
-  Skill "0..*" --> "1" Element : damage_type
-  
-  Enemy "0..*" o-- "1" AIController : ai
-  AIController <|.. AggressiveAI
-  AIController <|.. DefensiveAI
-  AIController <|.. RandomAI
-  
-  Consumable "0..*" --> "1" StatusEffect : effect
+    class HolySlash
+    class ChargingSlash {
+        +sanity_cost: float = 7
+        +consecutive_uses: int
+        +atk_multiplier: float
+        +on_other_skill_used(user: Character, skill: Skill): void
+    }
+
+    class HeroRedemption {
+        +is_armed: bool
+        +on_damage_event(event: DamageEvent): void
+    }
+
+    class DestroyerOfTheWorld
+
+    class HealingFactor
+    class LoveThyNeighbor
+    class ShadowVitality {
+        +duration: int = 10
+        +heal_rate: float = 0.2
+    }
+
+    class BlindingDark
+    class SeekComfort {
+        +duration: int = 5
+    }
+
+    class SanityHeal {
+        +sanity_amount: float = 35
+    }
+
+    class PoisonousWay {
+        +hp_cost_rate: float = 0.05
+        +duration: int = 5
+    }
+
+    class CurseUponThee
+
+    class PsychoIntent {
+        +state: PsychoIntentState
+        +damage_multiplier: float = 5.0
+        +on_take_damage(event: DamageEvent): void
+        +on_turn_start(user: Character, battle: BattleSystem): void
+    }
+
+    class BetraySkill {
+        +growth_multiplier: float = 1.3
+        +on_use(user: Character, battle: BattleSystem): void
+    }
+
+    enum PsychoIntentState {
+        NORMAL
+        PREPARING
+        EXECUTING
+        INTERRUPTED
+    }
+
+    abstract class StatusEffect {
+        +name: str
+        +duration: int
+        +effect_value: float
+
+        +apply_effect(target: Character): void
+        +on_turn_start(target: Character, battle: BattleSystem): void
+        +on_turn_end(target: Character, battle: BattleSystem): void
+        +on_expire(target: Character, battle: BattleSystem): void
+    }
+
+    class Poison
+    class Stun
+    class DelayedDeathCurse
+    class RegenerationEffect
+    class DefenseBoost
+    class BetrayalGrowth {
+        +growth_multiplier: float = 1.3
+        +current_multiplier: float = 1.0
+        +on_turn_start(target: Character, battle: BattleSystem): void
+    }
+
+    abstract class Item {
+        +name: str
+        +use(target: Character): void
+    }
+
+    class Consumable {
+        +count: int
+        +target_type: TargetType
+        +effect: StatusEffect
+        +use(target: Character): void
+    }
+
+    class Equipment {
+        +type: EquipmentType
+        +delta_stats: dict
+        +use(target: Character): void
+    }
+
+    class Inventory {
+        +items: list[Item]
+        +max_capacity: int
+        +add_item(item: Item): bool
+        +remove_item(item: Item): void
+        +is_full(): bool
+    }
+
+    class Team {
+        +characters: list[PlayerCharacter]
+        +inventory: Inventory
+        +max_party_size: int
+        +is_defeated(): bool
+    }
+
+    ' Inheritance
+    Character <|-- PlayerCharacter
+    Character <|-- Enemy
+
+    PlayerCharacter <|-- Warrior
+    PlayerCharacter <|-- Mage
+    PlayerCharacter <|-- Archer
+
+    PlayerCharacter <|-- ExiledKnight
+    PlayerCharacter <|-- DarkMage
+    PlayerCharacter <|-- Assassin
+
+    Item <|-- Consumable
+    Item <|-- Equipment
+
+    ' AI
+    AIController <|.. AggressiveAI
+    AIController <|.. RandomAI
+    AIController <|.. DefensiveAI
+
+    Enemy o-- AIController
+
+    ' Abilities
+    Ability <|-- LifeStealAttack
+    Ability <|-- AutoRegeneration
+    Ability <|-- FrenzyAwakening
+    Ability <|-- HyperAgility
+    Ability <|-- DoomExecution
+    Ability <|-- CounterAttack
+
+    ' Skills
+    Skill <|-- BasicAttack
+    Skill <|-- DarkOrbAttack
+
+    Skill <|-- HolySlash
+    Skill <|-- ChargingSlash
+    Skill <|-- HeroRedemption
+    Skill <|-- DestroyerOfTheWorld
+
+    Skill <|-- HealingFactor
+    Skill <|-- LoveThyNeighbor
+    Skill <|-- ShadowVitality
+    Skill <|-- BlindingDark
+    Skill <|-- SeekComfort
+    Skill <|-- SanityHeal
+
+    Skill <|-- PoisonousWay
+    Skill <|-- CurseUponThee
+    Skill <|-- PsychoIntent
+    Skill <|-- BetraySkill
+
+    ' Status Effects
+    StatusEffect <|-- Poison
+    StatusEffect <|-- Stun
+    StatusEffect <|-- DelayedDeathCurse
+    StatusEffect <|-- RegenerationEffect
+    StatusEffect <|-- DefenseBoost
+    StatusEffect <|-- BetrayalGrowth
+
+    ' Character relationships
+    Character "1" o-- "0..*" Skill
+    Character "1" *-- "0..*" Ability
+    Character "1" o-- "0..*" StatusEffect
+
+    Character "1" o-- "0..3" Equipment : equipped
+
+    ' Team and inventory
+    Team "1" o-- "1..*" PlayerCharacter : fixed roster
+    Team "1" *-- "1" Inventory : shared inventory
+    Inventory "1" o-- "0..*" Item
+
+    Consumable ..> StatusEffect : applies
+    Skill ..> TargetType
+    Skill ..> Element
+    Character ..> Element
 }
+
+' =====================================================
+' PACKAGE 2: BATTLE SYSTEM
+' =====================================================
 
 package "Battle System" {
-  enum BattleResult <<Enum>> {
-    ONGOING
-    VICTORY
-    DEFEAT
-  }
 
-  enum ActionType <<Enum>> {
-    ATTACK
-    SKILL
-    ITEM
-  }
+    enum BattleResult {
+        ONGOING
+        VICTORY
+        DEFEAT
+    }
 
-  class BattleSystem {
-    - team: Team
-    - enemies: list[Enemy]
-    - battle_log: BattleLog
-    - current_turn: int
-    + start_battle() -> None
-    + process_turn() -> None
-    + end_turn() -> None
-    + check_battle_result() -> BattleResult
-  }
+    enum ActionType {
+        ATTACK
+        SKILL
+        ITEM
+    }
 
-  class BattleAction <<frozen dataclass>> {
-    + actor: Character
-    + action_type: ActionType
-    + targets: tuple[Character, ...]
-    + skill: Skill | None
-    + item: Item | None
-  }
+    class BattleSystem {
+        +team: Team
+        +enemies: list[Enemy]
+        +battle_log: BattleLog
+        +current_turn: int
+        +result: BattleResult
 
-class BattleLog <<context manager>> {
-  - filepath: str | None
-  - file: TextIO | None
-  - entries: list[BattleLogEntry]
-  + add_entry(entry: BattleLogEntry) -> None
-  + clear() -> None
-  + get_entries() -> list[BattleLogEntry]
-  + __enter__() -> BattleLog
-  + __exit__(exc_type: type[BaseException] | None, exc_val: BaseException | None, exc_tb: TracebackType | None) -> None
-  + __repr__() -> str
+        +start_battle(): void
+        +process_turn(action: BattleAction): void
+        +end_turn(): void
+        +check_battle_result(): BattleResult
+        +dispatch_damage_event(event: DamageEvent): void
+        +dispatch_attack_evaded(event: DamageEvent): void
+        +process_status_effects(): void
+        +validate_action(action: BattleAction): bool
+        +resolve_damage(event: DamageEvent): void
+    }
+
+    class BattleAction <<frozen dataclass>> {
+        +actor: Character
+        +action_type: ActionType
+        +targets: list[Character]
+        +skill: Skill
+        +item: Item
+    }
+
+    class DamageEvent {
+        +attacker: Character
+        +defender: Character
+        +damage: float
+        +damage_type: Element
+        +source_action: BattleAction
+        +was_evaded: bool
+        +is_reflected: bool
+    }
+
+    class BattleLog <<context manager>> {
+        +filepath: str
+        -file: File
+        -entries: list[BattleLogEntry]
+
+        +add_entry(entry: BattleLogEntry): void
+        +clear(): void
+        +get_entries(): list[BattleLogEntry]
+        +__enter__(): BattleLog
+        +__exit__(): void
+        +__repr__(): str
+    }
+
+    class BattleLogEntry {
+        +actor_name: str
+        +action_name: str
+        +target_names: list[str]
+        +damage: float
+        +description: str
+        +turn_number: int
+    }
+
+    ' Relationships
+    BattleSystem "1" *-- "1" BattleLog
+    BattleSystem "1" o-- "0..*" Enemy
+    BattleSystem --> Team
+
+    BattleSystem ..> BattleAction
+    BattleSystem ..> BattleResult
+    BattleSystem ..> DamageEvent
+
+    BattleAction --> Character : actor
+    BattleAction --> "0..*" Character : targets
+    BattleAction --> Skill
+    BattleAction --> Item
+    BattleAction --> ActionType
+
+    DamageEvent --> Character : attacker
+    DamageEvent --> Character : defender
+    DamageEvent --> BattleAction : source_action
+
+    BattleLog "1" *-- "0..*" BattleLogEntry
+
+    BattleSystem ..> BattleLogEntry
+    BattleLogEntry --> ActionType
 }
 
-  class BattleLogEntry {
-    - actor: Character
-    - action: ActionType
-    - targets: list[Character]
-    - damage: int
-    - description: str
-    - turn_number: int
-  }
-
-  BattleSystem ..> BattleAction
-  BattleSystem ..> BattleResult
-  BattleSystem "1" *-- "1" BattleLog
-  BattleAction "0..*" --> "1" ActionType
-  BattleLog "1" *-- "0..*" BattleLogEntry
-  BattleLogEntry "0..*" --> "1" ActionType
-}
+' =====================================================
+' PACKAGE 3: GAME & SAVES
+' =====================================================
 
 package "Game & Saves" {
-  class GameState {
-    - team: Team
-    - current_stage : Stage
-  }
 
-  class SaveManager {
-    + save(state: GameState, path: Path) -> None
-    + load(path: Path) -> GameState
-  }
+    class GameState {
+        +team: Team
+        +current_stage: Stage
+        +save(): void
+    }
 
-  abstract class StageGen <<ABC>> {
-    # rng: Random
-    + {abstract} create_enemy(stage_number: int) -> Enemy
-    + {abstract} create_reward(stage_number: int) -> Item
-  }
+    class SaveManager {
+        +save(game_state: GameState): void
+        +load(): GameState
+    }
 
-  class Stage {
-    - stage_difficulty: float
-    - stage_number: int
-    - enemies: list[Enemy]
-    - reward_items: list[Item]
-    + {static} generate_stage(stage_number: int, stage_generator: StageGen) -> Stage
-    + is_cleared() -> bool
-  }
+    abstract class StageGen {
+        #rng: Random
+        +create_enemy(): Enemy
+        +create_reward(): Item
+    }
 
-  class EasyStageGen {
-    + create_enemy(stage_number: int) -> Enemy
-    + create_reward(stage_number: int) -> Item
-  }
+    class EasyStageGen
+    class NormalStageGen
+    class HardStageGen
 
-  class NormalStageGen {
-    + create_enemy(stage_number: int) -> Enemy
-    + create_reward(stage_number: int) -> Item
-  }
+    class Stage {
+        +difficulty: str
+        +stage_number: int
+        +enemies: list[Enemy]
+        +reward_items: list[Item]
 
-  class HardStageGen {
-    + create_enemy(stage_number: int) -> Enemy
-    + create_reward(stage_number: int) -> Item
-  }
+        +generate_stage(generator: StageGen): Stage
+        +is_cleared(): bool
+    }
 
-  SaveManager ..> GameState
-  GameState "1" --> "1" Stage : current_stage
-  StageGen <|-- EasyStageGen
-  StageGen <|-- NormalStageGen
-  StageGen <|-- HardStageGen
-  Stage ..> StageGen
+    ' Relationships
+    StageGen <|-- EasyStageGen
+    StageGen <|-- NormalStageGen
+    StageGen <|-- HardStageGen
+
+    Stage --> StageGen : generated by
+    Stage "1" o-- "0..*" Enemy
+    Stage "1" o-- "0..*" Item
+
+    GameState --> Team
+    GameState --> Stage
+
+    SaveManager ..> GameState
 }
 
-Team "1" <-- "1" BattleSystem : team
-Enemy "0..*" <-- "1" BattleSystem : enemies
-BattleLogEntry "0..*" --> "1" Character : actor
-BattleLogEntry "0..*" --> "0..*" Character : targets
+' =====================================================
+' CROSS-PACKAGE RELATIONSHIPS
+' =====================================================
+
+Ability ..> BattleSystem
+Skill ..> BattleSystem
+StatusEffect ..> BattleSystem
 AIController ..> BattleAction
-GameState "1" --> "1" Team : team
-Stage "1" o-- "1..*" Enemy : enemies
-Stage "1" o-- "0..*" Item : rewards
-StageGen ..> Enemy : creates
-StageGen ..> Item : creates
-BattleAction "0..*" --> "1" Character : actor
-BattleAction "0..*" --> "0..*" Character : targets
-BattleAction "0..*" --> "0..1" Skill : skill
-BattleAction "0..*" --> "0..1" Item : item
-Ability ..> BattleSystem : reads turn / targets
+StageGen ..> Enemy
+StageGen ..> Item
+
 @enduml
