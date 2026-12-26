@@ -183,10 +183,14 @@ package "Character & Inventory" {
   class Team {
     - characters: list[PlayerCharacter]
     - max_party_size: int
-    - inventory: list[Item]
-    - max_inventory_size: int
+    - inventory: Inventory
     + add_character(character: PlayerCharacter) -> None
     + remove_character(character: PlayerCharacter) -> None
+  }
+
+  class Inventory {
+    - max_inventory_size: int
+    - items: list[Item]
     + add_item(item: Item) -> None
     + remove_item(item: Item) -> None
     + is_inventory_full() -> bool
@@ -204,7 +208,8 @@ package "Character & Inventory" {
   Ability <|-- HyperAgility
   Ability <|-- DoomExecution
 
-  Team "1" o-- "0..*" Item : inventory
+  Team "1" *-- "1" Inventory : 
+  Inventory "1" o-- "0..*" Item :   
   Team "1" o-- "0..*" PlayerCharacter : party
 
   PlayerCharacter <|-- Warrior
