@@ -9,9 +9,9 @@
 | :--- | :--- | :--- | :--- |
 | TV1 | `25122077` | `Nguyễn Viết Hoàng Lộc` | `src/rpg_game/models/`|
 | TV2 | `25122088` | `Lê Thanh Sang` | `src/rpg_game/items/`, `enemies/`, `stages/` |
-| TV3 | `25122093` | `Phan Chấn Viễn` | `src/rpg_game/engine/`, `ui/`, `main.py`, hạ tầng & kiểm thử |
+| TV3 | `25122093` | `Phan Chấn Viễn` | `src/rpg_game/engine/`, `ui/`, `main.py`|
 
-*Xem chi tiết phân công trong [docs/task-allocation.md](docs/task-allocation.md).)*
+*(Cả 3 thành viên cùng đóng góp thiết kế và cập nhật `docs/diagrams/ClassDiagram.puml`. Xem chi tiết phân công trong [docs/task-allocation.md](docs/task-allocation.md).)*
 
 ## Yêu cầu môi trường
 
@@ -42,12 +42,6 @@ python -m rpg_game.main
 ruff check .
 mypy --strict src
 pytest
-```
-
-Chạy kiểm thử kèm báo cáo coverage (yêu cầu ≥ 70% ở Mốc 2):
-
-```powershell
-pytest --cov=src --cov-report=term-missing
 ```
 
 ## Cấu trúc thư mục
