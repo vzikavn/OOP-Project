@@ -15,7 +15,7 @@ from rpg_game.models.stats import Stats
 
 
 class DummyPlayer(PlayerCharacter):
-    """Nhân vật giả để test, không phụ thuộc Warrior/Mage/Archer."""
+    """Nhân vật giả để test, không phụ thuộc ExiledKnight/DarkMage/Assassin."""
 
     def describe_role(self) -> str:
         return "Dummy"
