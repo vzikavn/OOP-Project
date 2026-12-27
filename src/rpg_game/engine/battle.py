@@ -4,7 +4,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from rpg_game.engine.exceptions import InvalidActionError
-from rpg_game.enums import ActionType, BattleResult
+from rpg_game.enums import ActionType, BattleResult, Element
 from rpg_game.models.entity import Character
 
 
@@ -19,6 +19,16 @@ class BattleAction:
     skill: object | None = None
     item: object | None = None
 
+@dataclass
+class DamageEvent:
+
+    attacker: Character | None
+    defender: Character
+    damage: float
+    damage_type: Element = Element.PHYSICAL
+    was_evaded: bool = False
+    is_reflected: bool = False
+    source_action: BattleAction | None = None
 
 class BattleSystem:
     """Manage turn loop between characters."""
@@ -36,7 +46,7 @@ class BattleSystem:
             raise InvalidActionError("Party and enemies cannot be empty.")
         self._on_event = on_event
         self._turn_key = turn_key
-        self._round_count = 0
+        self._current_turn = 0
 
     @property
     def party(self) -> Sequence[Character]:
@@ -47,8 +57,8 @@ class BattleSystem:
         return self._enemies.copy()
 
     @property
-    def round_count(self) -> int:
-        return self._round_count
+    def current_turn(self) -> int:
+        return self._current_turn
 
     @property
     def is_over(self) -> bool:
@@ -71,13 +81,16 @@ class BattleSystem:
         party_rem = sum(e.is_alive for e in self._party)
         enemies_rem = sum(e.is_alive for e in self._enemies)
         return (
-            f"{self.__class__.__name__}(round={self._round_count}, "
+            f"{self.__class__.__name__}(round={self._current_turn}, "
             f"party_remain={party_rem}, enemies_remain={enemies_rem})"
         )
 
     def start_battle(self) -> None:
         """Start a battle."""
-        self._round_count = 0
+        self._current_turn = 0
+        for actor in [*self.party, *self.enemies]:
+            for ability in actor.abilities:
+                ability.on_battle_start(self)
         self._emit("|===Battle Started===|")
 
     def process_turn(self, action_fn: Callable[[Character], None]) -> None:
@@ -99,8 +112,8 @@ class BattleSystem:
 
     def end_turn(self) -> None:
         """End a turn."""
-        self._round_count += 1
-        self._emit(f"|===Ended round {self.round_count}===|")
+        self._current_turn += 1
+        self._emit(f"|===Ended round {self.current_turn}===|")
         if self.is_over:
             self._emit("|===Battle Ended===|")
 

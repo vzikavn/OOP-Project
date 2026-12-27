@@ -106,7 +106,7 @@ def test_process_turn_order_and_events() -> None:
     battle.process_turn(fake_action)
 
     assert acted == [hero.name, dummy.name]
-    assert battle.round_count == 1
+    assert battle.current_turn== 1
     assert on_event.call_args_list == [
         call("|===Battle Started===|"),
         call("|===Ended round 1===|"),
