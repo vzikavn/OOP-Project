@@ -29,7 +29,7 @@ class BattleResult(Enum):
     VICTORY = "victory"
     DEFEAT = "defeat"
 
-class TargetType(Enum):
+class ItemTargetType(Enum):
     """Types of target for consumable item usage."""
 
     SINGLE_ALLY = "single_ally"

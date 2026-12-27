@@ -8,7 +8,7 @@ from functools import total_ordering
 from typing import TYPE_CHECKING, ClassVar, Protocol, runtime_checkable
 
 from rpg_game.engine.exceptions import InvalidActionError
-from rpg_game.enums import TargetType
+from rpg_game.enums import ItemTargetType
 from rpg_game.models.stats import Stats
 
 if TYPE_CHECKING:
@@ -79,7 +79,7 @@ class Consumable(Item):
     def __init__(
         self,
         name: str,
-        target_type: TargetType,
+        target_type: ItemTargetType,
         effect: StatusEffectLike,
         count: int = 1,
     ) -> None:
@@ -97,7 +97,7 @@ class Consumable(Item):
         return self._count
 
     @property
-    def target_type(self) -> TargetType:
+    def target_type(self) -> ItemTargetType:
         return self._target_type
 
     def use(self, targets: Sequence[Character]) -> None:
@@ -107,7 +107,7 @@ class Consumable(Item):
         if not targets:
             raise InvalidActionError("Phải có ít nhất một mục tiêu.")
 
-        single = (TargetType.SINGLE_ALLY, TargetType.SINGLE_ENEMY)
+        single = (ItemTargetType.SINGLE_ALLY, ItemTargetType.SINGLE_ENEMY)
 
         if self._target_type in single and len(targets) != 1:
             raise InvalidActionError(f"{self._name} chỉ dùng được cho một mục tiêu.")
@@ -124,11 +124,11 @@ class Consumable(Item):
     ) -> tuple[Character, ...]:
         """Xác định mục tiêu; allies/enemies tính theo phía người dùng."""
 
-        ally_types = (TargetType.SINGLE_ALLY, TargetType.ALL_ALLIES)
+        ally_types = (ItemTargetType.SINGLE_ALLY, ItemTargetType.ALL_ALLIES)
         side = allies if self._target_type in ally_types else enemies
         alive = tuple(c for c in side if c.is_alive)
 
-        if self._target_type in (TargetType.ALL_ALLIES, TargetType.ALL_ENEMIES):
+        if self._target_type in (ItemTargetType.ALL_ALLIES, ItemTargetType.ALL_ENEMIES):
             return alive
 
         if chosen is None or chosen not in alive:
