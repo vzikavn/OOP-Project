@@ -10,24 +10,14 @@ from rpg_game.enemies.ai import AggressiveAI, AIController, DefensiveAI, RandomA
 from rpg_game.enemies.models import Enemy
 from rpg_game.engine.exceptions import InvalidActionError
 from rpg_game.enums import ActionType
-from rpg_game.models.characters import PlayerCharacter
+from rpg_game.models.characters import (
+    Assassin,
+    DarkMage,
+    ExiledKnight,
+    PlayerCharacter,
+)
+from rpg_game.models.skills import Skill
 from rpg_game.models.stats import Stats
-
-
-class DummyPlayer(PlayerCharacter):
-    """Nhân vật giả để test, không phụ thuộc ExiledKnight/DarkMage/Assassin."""
-
-    def describe_role(self) -> str:
-        return "Dummy"
-
-    def update_sanity(self) -> None:
-        pass
-
-    def calculate_damage(self) -> int:
-        return 0
-
-    def calculate_received_damage(self) -> int:
-        return 0
 
 
 def make_stats(max_hp: int = 100, attack: int = 10, defense: int = 10) -> Stats:
@@ -42,9 +32,9 @@ def make_enemy(ai: AIController | None = None, name: str = "Goblin") -> Enemy:
 def players() -> list[PlayerCharacter]:
     # tank: thủ thấp nhất | mage: công cao nhất | archer: ít HP nhất
     return [
-        DummyPlayer("Tank", make_stats(max_hp=200, attack=15, defense=2)),
-        DummyPlayer("Mage", make_stats(max_hp=120, attack=40, defense=8)),
-        DummyPlayer("Archer", make_stats(max_hp=60, attack=25, defense=12)),
+        ExiledKnight("Tank", make_stats(max_hp=200, attack=15, defense=2)),
+        DarkMage("Mage", make_stats(max_hp=120, attack=40, defense=8)),
+        Assassin("Archer", make_stats(max_hp=60, attack=25, defense=12)),
     ]
 
 
@@ -208,3 +198,11 @@ def test_enemy_can_swap_ai_at_runtime(players: list[PlayerCharacter]) -> None:
     assert enemy.ai is new_ai
     assert enemy.describe_role() == "Enemy (RandomAI)"
     assert enemy.choose_action([enemy], players).targets[0] in players
+
+
+def test_enemy_keeps_its_skills() -> None:
+    bite = Skill("Bite", mana_cost=0, multiplier=1.2)
+
+    enemy = Enemy("Wolf", make_stats(), AggressiveAI(), skills=[bite])
+
+    assert enemy.skills == [bite]

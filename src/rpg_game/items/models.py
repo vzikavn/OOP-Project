@@ -36,7 +36,7 @@ class StatusEffectLike(Protocol):
 class CanEquip(Protocol):
     """Đối tượng có thể nhận trang bị (Character.equip_item trong sơ đồ)."""
 
-    def equip_item(self, equipment: Equipment) -> None: ...
+    def equip_item(self, item: Equipment) -> None: ...
 
 
 @total_ordering

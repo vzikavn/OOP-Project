@@ -17,13 +17,20 @@ if TYPE_CHECKING:
     from rpg_game.enemies.ai import AIController
     from rpg_game.engine.battle import BattleAction
     from rpg_game.models.characters import PlayerCharacter
+    from rpg_game.models.skills import Skill
 
 
 class Enemy(Character):
     """Thực thể quái vật áp dụng Strategy Pattern cho hành vi AI (Checklist 07, 12)."""
 
-    def __init__(self, name: str, base_stats: Stats, ai: AIController) -> None:
-        super().__init__(name=name, base_stats=base_stats)
+    def __init__(
+        self,
+        name: str,
+        base_stats: Stats,
+        ai: AIController,
+        skills: Sequence[Skill] | None = None,
+    ) -> None:
+        super().__init__(name=name, base_stats=base_stats, skills=skills)
         self._ai = ai
 
     @property
