@@ -190,6 +190,16 @@ class Character(ABC):
         self.process_turn_start_effects(battle)
         self.process_turn_end_effects(battle)
 
+    def process_turn_start_abilities(self, battle: object | None = None) -> None:
+        """Kích hoạt tất cả nội tại bị động ở đầu lượt."""
+        for ability in list(self._abilities):
+            ability.on_turn_start(self, battle)
+
+    def process_turn_end_abilities(self, battle: object | None = None) -> None:
+        """Kích hoạt tất cả nội tại bị động ở cuối lượt."""
+        for ability in list(self._abilities):
+            ability.on_turn_end(self, battle)
+
     def spend_mp(self, amount: int) -> None:
         """Tiêu hao MP và kiểm tra đủ năng lượng."""
         if amount < 0:
