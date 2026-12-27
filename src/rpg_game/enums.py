@@ -36,3 +36,10 @@ class ItemTargetType(Enum):
     ALL_ALLIES = "all_allies"
     SINGLE_ENEMY = "single_enemy"
     ALL_ENEMIES = "all_enemies"
+
+class EquipmentType(Enum):
+    """Loại trang bị."""
+
+    WEAPON = "weapon"
+    ARMOR = "armor"
+    ACCESSORY = "accessory"

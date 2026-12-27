@@ -5,10 +5,10 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from functools import total_ordering
-from typing import TYPE_CHECKING, ClassVar, Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
 from rpg_game.engine.exceptions import InvalidActionError
-from rpg_game.enums import ItemTargetType
+from rpg_game.enums import EquipmentType, ItemTargetType
 from rpg_game.models.stats import Stats
 
 if TYPE_CHECKING:
@@ -145,13 +145,10 @@ class Consumable(Item):
 class Equipment(Item):
     """Trang bị làm thay đổi chỉ số của nhân vật khi được mặc."""
 
-    WEAPON: ClassVar[str] = "weapon"
-    ARMOR: ClassVar[str] = "armor"
-
     def __init__(
         self,
         name: str,
-        equipment_type: str,
+        equipment_type: EquipmentType,
         *,
         delta_max_hp: int = 0,
         delta_max_mana: int = 0,
@@ -163,8 +160,6 @@ class Equipment(Item):
         delta_immunity: int = 0,
     ) -> None:
         super().__init__(name)
-        if equipment_type not in (self.WEAPON, self.ARMOR):
-            raise ValueError(f"Loại trang bị không hợp lệ: {equipment_type!r}.")
         self._type = equipment_type
         self._delta_max_hp = delta_max_hp
         self._delta_max_mana = delta_max_mana
@@ -176,7 +171,7 @@ class Equipment(Item):
         self._delta_immunity = delta_immunity
 
     @property
-    def equipment_type(self) -> str:
+    def equipment_type(self) -> EquipmentType:
         return self._type
 
     @property
@@ -225,7 +220,7 @@ class Weapon(Equipment):
     ) -> None:
         super().__init__(
             name,
-            Equipment.WEAPON,
+            EquipmentType.WEAPON,
             delta_atk=delta_atk,
             delta_magic_atk=delta_magic_atk,
             delta_speed=delta_speed,
@@ -246,7 +241,7 @@ class Armor(Equipment):
     ) -> None:
         super().__init__(
             name,
-            Equipment.ARMOR,
+            EquipmentType.ARMOR,
             delta_max_hp=delta_max_hp,
             delta_def=delta_def,
             delta_magic_def=delta_magic_def,
