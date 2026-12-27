@@ -10,7 +10,7 @@
 ## 2. Quy tắc Commit
 - Mỗi thành viên **bắt buộc commit bằng tài khoản Git cá nhân**, đều đặn từng tính năng nhỏ (tránh dồn 1–2 commit lớn sát hạn).
 - Format gợi ý:
-  - `feat(models): add Warrior and Mage character classes`
+  - `feat(models): add ExiledKnight and DarkMage character classes`
   - `feat(enemies): implement Strategy pattern for monster AI`
   - `test(engine): add battle turn order unit tests`
   - `docs: update class diagram for milestone 1`

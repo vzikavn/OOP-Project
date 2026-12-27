@@ -1,7 +1,7 @@
 """PlayerCharacter (ABC) và các lớp nhân vật cụ thể (TV1 phụ trách).
 
 TODO (TV1 - Chức năng 1, Checklist 04, 05, 07, 08):
-- Cài đặt các lớp con kế thừa cấp 2: Warrior, Mage, Archer (gọi super().__init__
+- Cài đặt các lớp con kế thừa cấp 2: ExiledKnight, DarkMage, Assassin (gọi super().__init__
   và ghi đè các phương thức trừu tượng).
 - Bổ sung to_dict() / @classmethod from_dict() đồng bộ với Character khi hoàn thiện lưu/tải JSON.
 """
