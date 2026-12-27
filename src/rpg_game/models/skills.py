@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from rpg_game.engine.exceptions import InvalidActionError
 from rpg_game.enums import Element
@@ -72,6 +72,25 @@ class Skill:
         raw_damage = round(user.effective_stats.attack * self._multiplier)
         mitigated = max(1, raw_damage - target.effective_stats.defense // 2)
         return target.take_damage(mitigated)
+
+    def to_dict(self) -> dict[str, Any]:
+        """Tuần tự hóa kỹ năng sang dictionary JSON."""
+        return {
+            "name": self._name,
+            "mana_cost": self._mana_cost,
+            "multiplier": self._multiplier,
+            "damage_type": self._damage_type.value,
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> Skill:
+        """Khôi phục kỹ năng từ dictionary JSON."""
+        return cls(
+            name=str(data["name"]),
+            mana_cost=int(data["mana_cost"]),
+            multiplier=float(data["multiplier"]),
+            damage_type=Element(str(data.get("damage_type", Element.PHYSICAL.value))),
+        )
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, Skill):
