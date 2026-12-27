@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import FrozenInstanceError
 
 import pytest
@@ -196,7 +197,7 @@ def test_player_sanity_clamping_and_reset(knight: ExiledKnight) -> None:
     ],
 )
 def test_all_character_classes_polymorphism(
-    cls: type[PlayerCharacter],
+    cls: Callable[[str], PlayerCharacter],
     expected_role_prefix: str,
 ) -> None:
     hero = cls("Tester")
