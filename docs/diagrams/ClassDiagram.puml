@@ -1,4 +1,3 @@
-
 @startuml
 
 skinparam classAttributeIconSize 0
@@ -22,6 +21,13 @@ package "Character & Inventory" {
         ALLY
         ENEMY
         SPECIAL
+    }
+
+    enum ItemTargetType {
+        SINGLE_ALLY
+        ALL_ALLIES
+        SINGLE_ENEMY
+        ALL_ENEMIES
     }
 
     enum EquipmentType {
@@ -57,7 +63,7 @@ package "Character & Inventory" {
         +take_damage(event: DamageEvent): void
         +apply_status(effect: StatusEffect): void
         +use_skill(skill: Skill, targets: list[Character], battle: BattleSystem): void
-        +use_item(item: Item, target: Character): void
+        +use_item(item: Item, targets: list[Character]): void
         +equip_item(item: Equipment): void
         +unequip_item(slot: EquipmentType): void
         +add_ability(ability: Ability): void
@@ -82,18 +88,29 @@ package "Character & Inventory" {
     class Assassin
 
     class Enemy {
-        +ai: AIController
+        -ai: AIController
         +set_ai(ai: AIController): void
-        +choose_action(allies: list[Character], targets: list[Character]): BattleAction
+        +choose_action(allies: Sequence[Enemy], targets: Sequence[PlayerCharacter]): BattleAction
     }
 
-    interface AIController {
-        +choose_action(actor: Enemy, allies: list[Character], targets: list[Character]): BattleAction
+    interface AIController <<Protocol>> {
+        +choose_action(enemy: Enemy, allies: Sequence[Enemy], targets: Sequence[PlayerCharacter]): BattleAction
     }
 
-    class AggressiveAI
-    class RandomAI
-    class DefensiveAI
+    class AggressiveAI {
+        -prefer_lowest_hp: bool
+        +choose_action(enemy: Enemy, allies: Sequence[Enemy], targets: Sequence[PlayerCharacter]): BattleAction
+    }
+
+    class RandomAI {
+        -rng: Random
+        +choose_action(enemy: Enemy, allies: Sequence[Enemy], targets: Sequence[PlayerCharacter]): BattleAction
+    }
+
+    class DefensiveAI {
+        -heal_threshold: float
+        +choose_action(enemy: Enemy, allies: Sequence[Enemy], targets: Sequence[PlayerCharacter]): BattleAction
+    }
 
     abstract class Ability {
         +on_battle_start(battle: BattleSystem): void
@@ -233,30 +250,54 @@ package "Character & Inventory" {
         +on_turn_start(target: Character, battle: BattleSystem): void
     }
 
-    abstract class Item {
+    abstract class Item <<ABC>> {
         +name: str
-        +use(target: Character): void
+        {abstract} +use(targets: Sequence[Character]): void
     }
 
     class Consumable {
-        +count: int
-        +target_type: TargetType
-        +effect: StatusEffect
-        +use(target: Character): void
+        -count: int
+        -target_type: ItemTargetType
+        -effect: StatusEffect
+        +use(targets: Sequence[Character]): void
+        +select_targets(allies: Sequence[Character], enemies: Sequence[Character], chosen: Character | None): tuple[Character, ...]
     }
 
     class Equipment {
-        +type: EquipmentType
-        +delta_stats: dict
-        +use(target: Character): void
+        -type: EquipmentType
+        -delta_max_hp: int
+        -delta_max_mana: int
+        -delta_speed: int
+        -delta_atk: int
+        -delta_def: int
+        -delta_magic_atk: int
+        -delta_magic_def: int
+        -delta_immunity: int
+        +bonus_stats: Stats
+        +use(targets: Sequence[Character]): void
+    }
+
+    class Weapon
+    class Armor
+
+    interface Equippable <<Protocol>> {
+        +name: str
+        +bonus_stats: Stats
+    }
+
+    interface CanEquip <<Protocol>> {
+        +equip_item(item: Equipment): void
     }
 
     class Inventory {
-        +items: list[Item]
-        +max_capacity: int
-        +add_item(item: Item): bool
+        -items: list[Item]
+        -max_capacity: int
+        +add_item(item: Item): void
         +remove_item(item: Item): void
         +is_full(): bool
+        +~__len__(): int
+        +~__iter__(): Iterator[Item]
+        +~__contains__(item: object): bool
     }
 
     class Team {
@@ -280,13 +321,20 @@ package "Character & Inventory" {
 
     Item <|-- Consumable
     Item <|-- Equipment
+    Equipment <|-- Weapon
+    Equipment <|-- Armor
+    Equippable <|.. Equipment
+    Equipment ..> CanEquip : uses
+    Equipment "0..*" --> "1" EquipmentType : type
+    Consumable "0..*" --> "1" ItemTargetType : target_type
+    Item ..> Character : uses
 
     ' AI
     AIController <|.. AggressiveAI
     AIController <|.. RandomAI
     AIController <|.. DefensiveAI
 
-    Enemy o-- AIController
+    Enemy "0..*" o-- "1" AIController : ai
 
     ' Abilities
     Ability <|-- LifeStealAttack
@@ -335,9 +383,9 @@ package "Character & Inventory" {
     ' Team and inventory
     Team "1" o-- "1..*" PlayerCharacter : fixed roster
     Team "1" *-- "1" Inventory : shared inventory
-    Inventory "1" o-- "0..*" Item
+    Inventory "1" o-- "0..*" Item : items
 
-    Consumable ..> StatusEffect : applies
+    Consumable "0..*" --> "1" StatusEffect : effect
     Skill ..> TargetType
     Skill ..> Element
     Character ..> Element
