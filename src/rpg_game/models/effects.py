@@ -107,11 +107,17 @@ class StatusEffect(ABC):
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> StatusEffect:
         """Khôi phục đúng lớp hiệu ứng từ dictionary JSON."""
-        effect_type = str(data["type"])
-        target_cls = cls._REGISTRY.get(effect_type)
-        if target_cls is None:
-            raise ValueError(f"Loại StatusEffect không hợp lệ: {effect_type!r}.")
-        instance = target_cls(
+        if cls is StatusEffect:
+            effect_type = str(data["type"])
+            target_cls = cls._REGISTRY.get(effect_type)
+            if target_cls is None:
+                raise ValueError(f"Loại StatusEffect không hợp lệ: {effect_type!r}.")
+            return target_cls._from_dict_fields(data)
+        return cls._from_dict_fields(data)
+
+    @classmethod
+    def _from_dict_fields(cls, data: dict[str, Any]) -> StatusEffect:
+        instance = cls(
             name=str(data["name"]),
             duration=int(data["duration"]),
             effect_value=float(data.get("effect_value", 0.0)),
@@ -253,6 +259,33 @@ class BetrayalGrowth(StatusEffect):
         _ = (target, battle)
         if not self.is_expired:
             self._stacks += 1
+
+    def clone(self) -> BetrayalGrowth:
+        copied = BetrayalGrowth(
+            name=self._name,
+            duration=self._duration,
+            effect_value=self._effect_value,
+        )
+        copied._remaining_turns = self._remaining_turns
+        copied._stacks = self._stacks
+        return copied
+
+    def to_dict(self) -> dict[str, Any]:
+        data = super().to_dict()
+        data["stacks"] = self._stacks
+        return data
+
+    @classmethod
+    def _from_dict_fields(cls, data: dict[str, Any]) -> BetrayalGrowth:
+        instance = cls(
+            name=str(data["name"]),
+            duration=int(data["duration"]),
+            effect_value=float(data.get("effect_value", 4.0)),
+        )
+        remaining = int(data.get("remaining_turns", instance._duration))
+        instance._remaining_turns = max(0, min(remaining, instance._duration))
+        instance._stacks = max(0, int(data.get("stacks", 0)))
+        return instance
 
 
 # Alias khớp tên trong docs/diagrams/ClassDiagram.puml
