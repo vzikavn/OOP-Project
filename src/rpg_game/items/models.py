@@ -8,7 +8,7 @@ from functools import total_ordering
 from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
 from rpg_game.engine.exceptions import InvalidActionError
-from rpg_game.enums import ItemTargetType, EquipmentType
+from rpg_game.enums import EquipmentType, ItemTargetType
 from rpg_game.models.stats import Stats
 
 if TYPE_CHECKING:
