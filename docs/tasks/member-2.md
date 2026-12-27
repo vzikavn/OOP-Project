@@ -24,7 +24,7 @@
 ## 3. Kế hoạch chi tiết theo mốc
 
 ### Mốc 1 (Thiết kế & Lớp lõi)
-- [ ] Định nghĩa `Equippable(Protocol)` và cây lớp `Item` (`Potion`, `Weapon`, `Armor`) có `__eq__`, `__hash__`, `__lt__`.
+- [ ] Định nghĩa `Equippable(Protocol)` và cây lớp `Item` (`Consumable`, `Weapon`, `Armor`) có `__eq__`, `__hash__`, `__lt__`.
 - [ ] Xây dựng khung `Inventory` có giới hạn sức chứa (`max_capacity`) và cài đặt `__len__`, `__iter__`, `__contains__`.
 - [ ] Định nghĩa `AIStrategy(Protocol)` và lớp `Enemy(Entity)` kết hợp tối thiểu 1–2 chiến lược AI cơ bản.
 - [ ] Viết unit test ban đầu trong `tests/test_items.py, tests/test_enemies.py, tests/test_stages.py`.
