@@ -20,7 +20,7 @@ class BattleLog:
     def __enter__(self) -> BattleLog:
         if self._filepath is not None:
             self._file = open(self._filepath, "w", encoding="utf-8")
-        self.log("=== Battle started ===")
+        self.log("|=== Log Opened ===|")
         return self
 
     def log(self, message: str) -> None:
@@ -36,7 +36,7 @@ class BattleLog:
         exc_tb: TracebackType | None,
     ) -> None:
         try:
-            self.log("=== Battle ended ===")
+            self.log("|=== Log Closed ===|")
         finally:
             if self._file is not None:
                 self._file.close()
